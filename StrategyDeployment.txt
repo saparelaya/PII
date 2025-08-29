@@ -1,0 +1,32 @@
+# Deployment Strategy: Project Guardian 2.0
+
+## Recommended Deployment Layer
+I propose deploying the **PII Detector & Redactor** as a **Sidecar Container** within the application pods that handle log ingestion and API traffic.
+
+### Why Sidecar?
+- **Low Latency:** Runs close to the application, ensuring minimal delay.
+- **Scalability:** Scales automatically with application pods (Kubernetes native).
+- **Security:** Prevents PII from leaving the pod unredacted.
+- **Ease of Integration:** No changes required in main app code — logs/data streams flow through the sidecar.
+
+## Alternative Layers
+- **API Gateway Plugin (e.g., Kong, NGINX Ingress):**
+  - Ideal for sanitizing external API requests/responses.
+  - Adds an extra layer of defense.
+- **DaemonSet at Node Level:**
+  - Useful for system-wide monitoring of all pods on a node.
+  - Higher overhead, less fine-grained control.
+
+## Hybrid Approach
+1. **Sidecar** for real-time redaction of application logs and API calls.  
+2. **API Gateway Plugin** for sanitizing external traffic.  
+3. **Central Dashboard** for monitoring flagged PII events.
+
+This combination ensures **end-to-end protection** without bottlenecks.
+
+## Trade-offs
+- Sidecar increases pod resource usage slightly (CPU/RAM).
+- Gateway plugin introduces minor request latency.
+- However, both together balance **security, latency, and cost-effectiveness**.
+
+---
